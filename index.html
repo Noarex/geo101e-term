@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cevdet Seyyah Köksal - GEO 101E Term Work</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #eef2f7;
+    color: #222;
+    line-height: 1.45;
+  }
+  header {
+    background: #1f3864;
+    color: white;
+    padding: 20px 16px;
+    text-align: center;
+  }
+  header h1 { margin: 0 0 6px 0; font-size: 1.6em; }
+  header p { margin: 2px 0; font-size: 0.95em; }
+  nav {
+    background: #2e5597;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  nav a {
+    color: white;
+    text-decoration: none;
+    padding: 10px 14px;
+    font-size: 0.95em;
+  }
+  nav a:hover { background: #1f3864; }
+  main { max-width: 900px; margin: 0 auto; padding: 12px; }
+  section {
+    background: white;
+    border-radius: 8px;
+    padding: 16px;
+    margin: 14px 0;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+  }
+  h2 { color: #1f3864; margin-top: 0; font-size: 1.3em; }
+  h3 { color: #2e5597; font-size: 1.05em; margin-bottom: 6px; }
+  .note { font-size: 0.88em; color: #555; }
+  input[type=number] {
+    width: 100%;
+    padding: 6px;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+    font-size: 1em;
+  }
+  select {
+    padding: 6px;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+    font-size: 1em;
+  }
+  button {
+    background: #2e5597;
+    color: white;
+    border: none;
+    padding: 9px 16px;
+    border-radius: 4px;
+    font-size: 1em;
+    margin: 6px 4px 6px 0;
+    cursor: pointer;
+  }
+  button:hover { background: #1f3864; }
+  button.light { background: #8a9bb8; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .row > div { flex: 1 1 140px; }
+  label { font-size: 0.9em; font-weight: bold; display: block; margin-bottom: 3px; }
+  .tablewrap { overflow-x: auto; }
+  table { border-collapse: collapse; margin: 8px 0; }
+  th, td { border: 1px solid #bbb; padding: 5px 8px; text-align: center; }
+  th { background: #d9e1f2; }
+  table.inputs td { padding: 2px; }
+  table.inputs input { width: 70px; }
+  #commonTable input { width: 105px; }
+  .result {
+    background: #f3f7ee;
+    border-left: 4px solid #4a8a2a;
+    padding: 8px 12px;
+    margin-top: 10px;
+    overflow-x: auto;
+  }
+  .error { color: #b00020; font-weight: bold; }
+  .matrices { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+  footer { text-align: center; font-size: 0.85em; color: #555; padding: 16px; }
+  @media (max-width: 600px) {
+    header h1 { font-size: 1.3em; }
+    section { padding: 12px; }
+    table.inputs input { width: 56px; }
+    #commonTable input { width: 95px; }
+    th, td { padding: 4px 5px; font-size: 0.9em; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Cevdet Seyyah Köksal</h1>
+  <p>Geomatics Engineering, Istanbul Technical University</p>
+  <p>Student No: 010250515</p>
+  <p>GEO 101E Introduction to Information Technologies - Term Work</p>
+</header>
+
+<nav>
+  <a href="#about">About</a>
+  <a href="#matrix">Matrix</a>
+  <a href="#transform">Transformation</a>
+  <a href="#fundamental">Fundamental</a>
+  <a href="#trig">Trigonometry</a>
+</nav>
+
+<main>
+
+<!-- ================= ABOUT ================= -->
+<section id="about">
+  <h2>About Me</h2>
+  <p>Hi, I am Cevdet Seyyah Köksal, a first year Geomatics Engineering student at Istanbul Technical University.
+  This page was prepared as the term work of the GEO 101E course. It contains four basic calculations that are
+  used in geomatics engineering. All calculations are done in the browser with JavaScript, so the page also
+  works on mobile phones.</p>
+</section>
+
+<!-- ================= 1. MATRIX ================= -->
+<section id="matrix">
+  <h2>1. Matrix Multiplication</h2>
+  <p class="note">Choose the sizes of A (m × n) and B (n × p), maximum 5. The number of columns of A must be equal to the number of rows of B.</p>
+  <div class="row">
+    <div><label>Rows of A (m)</label><select id="mRows"></select></div>
+    <div><label>Columns of A = Rows of B (n)</label><select id="nMid"></select></div>
+    <div><label>Columns of B (p)</label><select id="pCols"></select></div>
+  </div>
+  <button onclick="buildMatrices()">Create Matrices</button>
+  <button class="light" onclick="fillRandom()">Fill Random</button>
+  <div class="matrices">
+    <div><h3>Matrix A</h3><div class="tablewrap" id="matA"></div></div>
+    <div><h3>Matrix B</h3><div class="tablewrap" id="matB"></div></div>
+  </div>
+  <button onclick="multiplyMatrices()">Calculate A × B</button>
+  <div id="matResult"></div>
+</section>
+
+<!-- ================= 2. TRANSFORMATION ================= -->
+<section id="transform">
+  <h2>2. Coordinate Transformation (2D Similarity / Helmert)</h2>
+  <p class="note">Enter at least 2 common points with their coordinates in both systems. The parameters are found with
+  x' = a·x − b·y + tx, &nbsp; y' = b·x + a·y + ty (scale and rotation from a and b). With more than 2 points least squares is used.</p>
+  <h3>Common points</h3>
+  <div class="tablewrap">
+    <table class="inputs" id="commonTable">
+      <tr><th>Point</th><th>x (old)</th><th>y (old)</th><th>x' (new)</th><th>y' (new)</th></tr>
+    </table>
+  </div>
+  <button class="light" onclick="addCommonRow()">Add Point</button>
+  <button class="light" onclick="removeCommonRow()">Remove Point</button>
+  <button class="light" onclick="exampleTransform()">Example Data</button>
+  <h3>New point (old system)</h3>
+  <div class="row">
+    <div><label>x</label><input type="number" id="newX" step="any"></div>
+    <div><label>y</label><input type="number" id="newY" step="any"></div>
+  </div>
+  <button onclick="transformPoint()">Transform</button>
+  <div id="trResult"></div>
+</section>
+
+<!-- ================= 3. FUNDAMENTAL ================= -->
+<section id="fundamental">
+  <h2>3. Fundamental Calculations</h2>
+  <p class="note">X is north and Y is east. Azimuth t is measured clockwise from north.
+  Angle unit: <select id="azUnit"><option value="grad">grad (gon)</option><option value="deg">degree</option></select></p>
+
+  <h3>3a. Coordinates of B from A, distance S<sub>AB</sub> and azimuth t<sub>AB</sub></h3>
+  <div class="row">
+    <div><label>X<sub>A</sub> (m)</label><input type="number" id="f1XA" step="any"></div>
+    <div><label>Y<sub>A</sub> (m)</label><input type="number" id="f1YA" step="any"></div>
+    <div><label>S<sub>AB</sub> (m)</label><input type="number" id="f1S" step="any"></div>
+    <div><label>t<sub>AB</sub></label><input type="number" id="f1t" step="any"></div>
+  </div>
+  <button onclick="firstFundamental()">Calculate B</button>
+  <div id="f1Result"></div>
+
+  <h3>3b. Azimuth t<sub>AB</sub> and distance S<sub>AB</sub> from coordinates of A and B</h3>
+  <div class="row">
+    <div><label>X<sub>A</sub> (m)</label><input type="number" id="f2XA" step="any"></div>
+    <div><label>Y<sub>A</sub> (m)</label><input type="number" id="f2YA" step="any"></div>
+    <div><label>X<sub>B</sub> (m)</label><input type="number" id="f2XB" step="any"></div>
+    <div><label>Y<sub>B</sub> (m)</label><input type="number" id="f2YB" step="any"></div>
+  </div>
+  <button onclick="secondFundamental()">Calculate t and S</button>
+  <div id="f2Result"></div>
+</section>
+
+<!-- ================= 4. TRIGONOMETRY ================= -->
+<section id="trig">
+  <h2>4. Trigonometric Values in Degree and Grad</h2>
+  <p class="note">Enter 4 angles in degrees. The page calculates sin, cos and tan, converts the angles to grad
+  (grad = degree × 400 / 360) and calculates sin, cos and tan again using the grad values.</p>
+  <div class="row">
+    <div><label>Angle 1 (°)</label><input type="number" id="ang1" step="any"></div>
+    <div><label>Angle 2 (°)</label><input type="number" id="ang2" step="any"></div>
+    <div><label>Angle 3 (°)</label><input type="number" id="ang3" step="any"></div>
+    <div><label>Angle 4 (°)</label><input type="number" id="ang4" step="any"></div>
+  </div>
+  <button onclick="trigCalc()">Calculate</button>
+  <div id="trigResult"></div>
+</section>
+
+</main>
+
+<footer>
+  Cevdet Seyyah Köksal - 010250515 - GEO 101E Term Work, December 2026
+</footer>
+
+<script>
+// ---------- helpers ----------
+function num(id) {
+  var v = document.getElementById(id).value;
+  if (v === "") return NaN;
+  return parseFloat(v);
+}
+function fmt(x, d) {
+  if (!isFinite(x)) return "undefined";
+  if (Math.abs(x) < 0.5 * Math.pow(10, -d)) x = 0;   // avoid -0.0000
+  return x.toFixed(d);
+}
+function showError(id, msg) {
+  document.getElementById(id).innerHTML = '<div class="result"><span class="error">' + msg + '</span></div>';
+}
+
+// ---------- 1. matrix ----------
+function fillSizeSelects() {
+  var ids = ["mRows", "nMid", "pCols"];
+  for (var k = 0; k < ids.length; k++) {
+    var s = document.getElementById(ids[k]);
+    for (var i = 1; i <= 5; i++) {
+      var o = document.createElement("option");
+      o.value = i; o.text = i;
+      if (i === 3) o.selected = true;
+      s.appendChild(o);
+    }
+  }
+}
+function matrixTable(prefix, rows, cols) {
+  var h = '<table class="inputs">';
+  for (var i = 0; i < rows; i++) {
+    h += "<tr>";
+    for (var j = 0; j < cols; j++) {
+      h += '<td><input type="number" step="any" id="' + prefix + i + "_" + j + '" value="0"></td>';
+    }
+    h += "</tr>";
+  }
+  return h + "</table>";
+}
+function buildMatrices() {
+  var m = +document.getElementById("mRows").value;
+  var n = +document.getElementById("nMid").value;
+  var p = +document.getElementById("pCols").value;
+  document.getElementById("matA").innerHTML = matrixTable("A", m, n);
+  document.getElementById("matB").innerHTML = matrixTable("B", n, p);
+  document.getElementById("matResult").innerHTML = "";
+}
+function readMatrix(prefix, rows, cols) {
+  var M = [];
+  for (var i = 0; i < rows; i++) {
+    M.push([]);
+    for (var j = 0; j < cols; j++) {
+      var v = document.getElementById(prefix + i + "_" + j).value;
+      M[i].push(v === "" ? NaN : parseFloat(v));
+    }
+  }
+  return M;
+}
+function fillRandom() {
+  var m = +document.getElementById("mRows").value;
+  var n = +document.getElementById("nMid").value;
+  var p = +document.getElementById("pCols").value;
+  if (!document.getElementById("A0_0")) buildMatrices();
+  for (var i = 0; i < m; i++) for (var j = 0; j < n; j++)
+    document.getElementById("A" + i + "_" + j).value = Math.floor(Math.random() * 19) - 9;
+  for (var i2 = 0; i2 < n; i2++) for (var j2 = 0; j2 < p; j2++)
+    document.getElementById("B" + i2 + "_" + j2).value = Math.floor(Math.random() * 19) - 9;
+}
+function multiply(A, B) {
+  var m = A.length, n = B.length, p = B[0].length;
+  var C = [];
+  for (var i = 0; i < m; i++) {
+    C.push([]);
+    for (var j = 0; j < p; j++) {
+      var s = 0;
+      for (var k = 0; k < n; k++) s += A[i][k] * B[k][j];
+      C[i].push(s);
+    }
+  }
+  return C;
+}
+function multiplyMatrices() {
+  var m = +document.getElementById("mRows").value;
+  var n = +document.getElementById("nMid").value;
+  var p = +document.getElementById("pCols").value;
+  if (!document.getElementById("A0_0") || !document.getElementById("A" + (m - 1) + "_" + (n - 1)) ||
+      !document.getElementById("B" + (n - 1) + "_" + (p - 1))) {
+    showError("matResult", "Please click 'Create Matrices' first.");
+    return;
+  }
+  var A = readMatrix("A", m, n), B = readMatrix("B", n, p);
+  for (var i = 0; i < m; i++) for (var j = 0; j < n; j++)
+    if (isNaN(A[i][j])) { showError("matResult", "Matrix A has an empty or wrong value."); return; }
+  for (var i2 = 0; i2 < n; i2++) for (var j2 = 0; j2 < p; j2++)
+    if (isNaN(B[i2][j2])) { showError("matResult", "Matrix B has an empty or wrong value."); return; }
+  var C = multiply(A, B);
+  var h = '<div class="result"><b>A × B (' + m + " × " + p + ")</b><div class=\"tablewrap\"><table>";
+  for (var r = 0; r < m; r++) {
+    h += "<tr>";
+    for (var c = 0; c < p; c++) h += "<td>" + (+C[r][c].toFixed(6)) + "</td>";
+    h += "</tr>";
+  }
+  document.getElementById("matResult").innerHTML = h + "</table></div></div>";
+}
+
+// ---------- 2. transformation ----------
+var commonCount = 0;
+function addCommonRow() {
+  commonCount++;
+  var t = document.getElementById("commonTable");
+  var r = t.insertRow(-1);
+  r.innerHTML = "<td>" + commonCount + "</td>" +
+    '<td><input type="number" step="any" id="cx' + commonCount + '"></td>' +
+    '<td><input type="number" step="any" id="cy' + commonCount + '"></td>' +
+    '<td><input type="number" step="any" id="cX' + commonCount + '"></td>' +
+    '<td><input type="number" step="any" id="cY' + commonCount + '"></td>';
+}
+function removeCommonRow() {
+  if (commonCount <= 2) return;
+  document.getElementById("commonTable").deleteRow(-1);
+  commonCount--;
+}
+function exampleTransform() {
+  var ex = [[1000.000, 2000.000, 5103.027, 5277.839], [1350.000, 2100.000, 5426.851, 5444.241], [1200.000, 2450.000, 5211.408, 5758.308]];
+  while (commonCount < 3) addCommonRow();
+  while (commonCount > 3) removeCommonRow();
+  for (var i = 0; i < 3; i++) {
+    document.getElementById("cx" + (i + 1)).value = ex[i][0];
+    document.getElementById("cy" + (i + 1)).value = ex[i][1];
+    document.getElementById("cX" + (i + 1)).value = ex[i][2];
+    document.getElementById("cY" + (i + 1)).value = ex[i][3];
+  }
+  document.getElementById("newX").value = 1180;
+  document.getElementById("newY").value = 2200;
+}
+// least squares for x' = a x - b y + tx ; y' = b x + a y + ty
+function helmert(pts) {
+  // normal equations with unknowns [a, b, tx, ty]
+  var N = [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]], u = [0,0,0,0];
+  for (var i = 0; i < pts.length; i++) {
+    var x = pts[i][0], y = pts[i][1], X = pts[i][2], Y = pts[i][3];
+    var rows = [[x, -y, 1, 0, X], [y, x, 0, 1, Y]];
+    for (var r = 0; r < 2; r++) {
+      for (var j = 0; j < 4; j++) {
+        u[j] += rows[r][j] * rows[r][4];
+        for (var k = 0; k < 4; k++) N[j][k] += rows[r][j] * rows[r][k];
+      }
+    }
+  }
+  return solve(N, u);
+}
+function solve(A, b) {   // Gauss elimination
+  var n = b.length, M = [];
+  for (var i = 0; i < n; i++) M.push(A[i].concat([b[i]]));
+  for (var c = 0; c < n; c++) {
+    var piv = c;
+    for (var r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[piv][c])) piv = r;
+    if (Math.abs(M[piv][c]) < 1e-12) return null;
+    var tmp = M[c]; M[c] = M[piv]; M[piv] = tmp;
+    for (var r2 = c + 1; r2 < n; r2++) {
+      var f = M[r2][c] / M[c][c];
+      for (var k = c; k <= n; k++) M[r2][k] -= f * M[c][k];
+    }
+  }
+  var x = new Array(n);
+  for (var i2 = n - 1; i2 >= 0; i2--) {
+    var s = M[i2][n];
+    for (var j = i2 + 1; j < n; j++) s -= M[i2][j] * x[j];
+    x[i2] = s / M[i2][i2];
+  }
+  return x;
+}
+function transformPoint() {
+  var pts = [];
+  for (var i = 1; i <= commonCount; i++) {
+    var p = [num("cx" + i), num("cy" + i), num("cX" + i), num("cY" + i)];
+    if (p.some(isNaN)) { showError("trResult", "Common point " + i + " has an empty value."); return; }
+    pts.push(p);
+  }
+  var x = num("newX"), y = num("newY");
+  if (isNaN(x) || isNaN(y)) { showError("trResult", "Please enter the coordinates of the new point."); return; }
+  var s = helmert(pts);
+  if (!s) { showError("trResult", "The common points must be different from each other."); return; }
+  var a = s[0], b = s[1], tx = s[2], ty = s[3];
+  var X = a * x - b * y + tx, Y = b * x + a * y + ty;
+  var scale = Math.sqrt(a * a + b * b);
+  var rotDeg = Math.atan2(b, a) * 180 / Math.PI;
+  var h = '<div class="result"><b>Transformation parameters</b><br>' +
+    "a = " + fmt(a, 8) + ", &nbsp; b = " + fmt(b, 8) + "<br>" +
+    "tx = " + fmt(tx, 4) + ", &nbsp; ty = " + fmt(ty, 4) + "<br>" +
+    "Scale m = " + fmt(scale, 8) + ", &nbsp; Rotation = " + fmt(rotDeg, 6) + "° (" + fmt(rotDeg * 400 / 360, 6) + " grad)<br><br>";
+  if (pts.length > 2) {
+    h += "<b>Residuals at common points (m)</b><div class=\"tablewrap\"><table><tr><th>Point</th><th>vx</th><th>vy</th></tr>";
+    for (var k = 0; k < pts.length; k++) {
+      var cx = a * pts[k][0] - b * pts[k][1] + tx, cy = b * pts[k][0] + a * pts[k][1] + ty;
+      h += "<tr><td>" + (k + 1) + "</td><td>" + fmt(pts[k][2] - cx, 4) + "</td><td>" + fmt(pts[k][3] - cy, 4) + "</td></tr>";
+    }
+    h += "</table></div><br>";
+  }
+  h += "<b>New point in the new system:</b> x' = " + fmt(X, 4) + " m, &nbsp; y' = " + fmt(Y, 4) + " m</div>";
+  document.getElementById("trResult").innerHTML = h;
+}
+
+// ---------- 3. fundamental ----------
+function toRad(v, unit) { return unit === "grad" ? v * Math.PI / 200 : v * Math.PI / 180; }
+function fromRad(r, unit) { return unit === "grad" ? r * 200 / Math.PI : r * 180 / Math.PI; }
+function firstFundamental() {
+  var XA = num("f1XA"), YA = num("f1YA"), S = num("f1S"), t = num("f1t");
+  if ([XA, YA, S, t].some(isNaN)) { showError("f1Result", "Please fill all the boxes."); return; }
+  if (S < 0) { showError("f1Result", "Distance cannot be negative."); return; }
+  var unit = document.getElementById("azUnit").value;
+  var tr = toRad(t, unit);
+  var dX = S * Math.cos(tr), dY = S * Math.sin(tr);
+  document.getElementById("f1Result").innerHTML = '<div class="result">' +
+    "ΔX = S·cos t = " + fmt(dX, 4) + " m, &nbsp; ΔY = S·sin t = " + fmt(dY, 4) + " m<br>" +
+    "<b>X<sub>B</sub> = " + fmt(XA + dX, 4) + " m, &nbsp; Y<sub>B</sub> = " + fmt(YA + dY, 4) + " m</b></div>";
+}
+function secondFundamental() {
+  var XA = num("f2XA"), YA = num("f2YA"), XB = num("f2XB"), YB = num("f2YB");
+  if ([XA, YA, XB, YB].some(isNaN)) { showError("f2Result", "Please fill all the boxes."); return; }
+  var dX = XB - XA, dY = YB - YA;
+  if (dX === 0 && dY === 0) { showError("f2Result", "A and B are the same point."); return; }
+  var unit = document.getElementById("azUnit").value;
+  var full = unit === "grad" ? 400 : 360;
+  var t = fromRad(Math.atan2(dY, dX), unit);
+  if (t < 0) t += full;
+  var S = Math.sqrt(dX * dX + dY * dY);
+  document.getElementById("f2Result").innerHTML = '<div class="result">' +
+    "ΔX = " + fmt(dX, 4) + " m, &nbsp; ΔY = " + fmt(dY, 4) + " m<br>" +
+    "<b>t<sub>AB</sub> = " + fmt(t, 4) + (unit === "grad" ? " grad" : "°") +
+    ", &nbsp; S<sub>AB</sub> = " + fmt(S, 4) + " m</b></div>";
+}
+
+// ---------- 4. trigonometry ----------
+function trigCalc() {
+  var ids = ["ang1", "ang2", "ang3", "ang4"], angles = [];
+  for (var i = 0; i < 4; i++) {
+    var v = num(ids[i]);
+    if (isNaN(v)) { showError("trigResult", "Please enter all 4 angles."); return; }
+    angles.push(v);
+  }
+  function tanSafe(r) { return Math.abs(Math.cos(r)) < 1e-12 ? Infinity : Math.tan(r); }
+  var h = '<div class="result"><b>Angles in degrees</b><div class="tablewrap"><table>' +
+    "<tr><th>Angle (°)</th><th>sin</th><th>cos</th><th>tan</th></tr>";
+  for (var k = 0; k < 4; k++) {
+    var r = angles[k] * Math.PI / 180;
+    h += "<tr><td>" + angles[k] + "</td><td>" + fmt(Math.sin(r), 6) + "</td><td>" + fmt(Math.cos(r), 6) + "</td><td>" + fmt(tanSafe(r), 6) + "</td></tr>";
+  }
+  h += "</table></div><b>Angles converted to grad</b><div class=\"tablewrap\"><table>" +
+    "<tr><th>Angle (°)</th><th>Angle (grad)</th><th>sin</th><th>cos</th><th>tan</th></tr>";
+  for (var k2 = 0; k2 < 4; k2++) {
+    var g = angles[k2] * 400 / 360;
+    var rg = g * Math.PI / 200;
+    h += "<tr><td>" + angles[k2] + "</td><td>" + fmt(g, 6) + "</td><td>" + fmt(Math.sin(rg), 6) + "</td><td>" + fmt(Math.cos(rg), 6) + "</td><td>" + fmt(tanSafe(rg), 6) + "</td></tr>";
+  }
+  h += "</table></div><span class=\"note\">The values are the same in both tables, because the angle is the same; only its unit is different.</span></div>";
+  document.getElementById("trigResult").innerHTML = h;
+}
+
+// ---------- start ----------
+fillSizeSelects();
+buildMatrices();
+addCommonRow();
+addCommonRow();
+</script>
+</body>
+</html>
